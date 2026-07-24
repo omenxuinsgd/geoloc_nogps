@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Geolocation Example with OpenStreetMap</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- Remove this line in production. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    #map {
+      width: 100%;
+      height: 400px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <p>
+    <input type="button" onclick="checkGeolocation();" value="Is Geolocation Supported?" />
+    <input type="button" onclick="getLocation();" value="Get Location" />
+  </p>
+  <div id="support-status"></div>
+  <div id="location-output"></div>
+  <div id="map"></div>
+
+  <script>
+    let map; // Declare the map variable globally
+    let marker; // Marker to display user's location
+
+    // Function to check if geolocation is supported
+    function checkGeolocation() {
+      let status = "No, geolocation is not supported.";
+      if (window.navigator.geolocation) {
+        status = "Yes, geolocation is supported.";
+      }
+      document.getElementById('support-status').textContent = status;
+    }
+
+    // Function to get the user's location
+    function getLocation() {
+      if (window.navigator.geolocation) {
+        window.navigator.geolocation.getCurrentPosition(showMap, handleError);
+      } else {
+        document.getElementById('location-output').textContent = "Geolocation is not supported by your browser.";
+      }
+    }
+
+    // Function to display the latitude, longitude, and map
+    function showMap(position) {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      // Display latitude and longitude in the browser
+      document.getElementById('location-output').textContent =
+        `Latitude: ${latitude}, Longitude: ${longitude}`;
+
+      // Initialize the map if it doesn't exist
+      if (!map) {
+        map = L.map('map').setView([latitude, longitude], 15); // Set map view at user's location
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+      }
+
+      // Add or update the marker
+      if (marker) {
+        marker.setLatLng([latitude, longitude]);
+      } else {
+        marker = L.marker([latitude, longitude]).addTo(map)
+          .bindPopup("Your Location").openPopup();
+      }
+
+      // Pan the map to the new location
+      map.setView([latitude, longitude], 15);
+    }
+
+    // Function to handle errors
+    function handleError(error) {
+      let errorMessage = "An unknown error occurred.";
+      switch (error.code) {
+        case error.PERMISSION_DENIED:
+          errorMessage = "User denied the request for Geolocation.";
+          break;
+        case error.POSITION_UNAVAILABLE:
+          errorMessage = "Location information is unavailable.";
+          break;
+        case error.TIMEOUT:
+          errorMessage = "The request to get user location timed out.";
+          break;
+      }
+      document.getElementById('location-output').textContent = errorMessage;
+    }
+  </script>
+</body>
+</html>

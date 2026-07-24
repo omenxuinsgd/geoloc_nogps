@@ -1,0 +1,47 @@
+<div id="map" style="height: 400px; width: 700px"></div>
+<button id="enhance">Improve location accuracy</button>
+
+<script>
+  const map = document.querySelector("#map");
+
+  async function initMap() {
+    const googleMap = new google.maps.Map(map, {
+      center: { lat: 0, lng: 0 },
+      zoom: 1
+    });
+
+    function onSuccess(geo) {
+      const position = {
+        lat: geo.coords.latitude,
+        lng: geo.coords.longitude
+      };
+      // Reposition the map to the detected location
+      googleMap.setCenter(position);
+      googleMap.setZoom(12);
+      // Add a marker
+      new google.maps.Marker({ position, map: googleMap });
+    }
+
+    // Fetch ipdata location and update the map
+    const ipdataResponse = await fetch("https://api.ipdata.co?api-key=test");
+    const ipdata = await ipdataResponse.json();
+    onSuccess({
+      coords: {
+        latitude: ipdata.latitude,
+        longitude: ipdata.longitude
+      }
+    });
+
+    // Listen for clicks on the "Enhance" button and use Geolocation API when clicked
+    document.querySelector("#enhance").addEventListener("click", () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(onSuccess);
+      }
+    });
+  }
+</script>
+<script
+  async
+  defer
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCKGRx32IU_tJgtGea2En9kwLsAOtCmE2I&callback=initMap"
+></script>

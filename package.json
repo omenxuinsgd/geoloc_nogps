@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "current-location-geo": "^1.1.5",
+    "geolocation": "^0.2.0",
+    "google-geolocation": "^2.1.4",
+    "node-geocoder": "^4.4.1",
+    "nodejs-geolocation": "^2.3.0"
+  }
+}
